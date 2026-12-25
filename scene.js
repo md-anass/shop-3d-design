@@ -7,18 +7,19 @@ export function layout(S){
   const {w:W,d:D}=S,rs=S.door?5.8:2,re=D-8.3,cut=.35*D,L=[];
   const add=(id,name,x,f,w,d,c,note)=>L.push({id,name,x,f,w,d,c,note});
   add('counter','Counter',W*.5-1.2,D-4.9,W*.5-1.4,1.9,'glass','Baayen taraf golai se seerhi ke panel ke sath band. Staff daayen taraf se andar jata hai');
-  /* seating uses the empty wall between the stair foot and the counter */
-  {const w=Math.min(5.4,W*.5-1.2-3.2-1.2);if(S.seat&&w>=2.6)add('sofa','Baithne ki jagah',3.2,D-4.85,w,1.75,'seat',(w<4.2?'2':'2 se 3')+' log baith sakte hain, sath chhoti table. Rasta khula rehta hai')}
   add('stairs','Seerhi',0,D-3,W,3,'steel','Pehle se bani hui, baayen se daayen upar jati hai. Neechay store');
   {const t=(W-3)/treads(S),j=Math.ceil((W*.5+.7-3)/t),x=3+j*t;add('back','Seerhi wala rack',x,D-1,W-x,1,'wood','Counter ke peechay deewar par. Har khana seerhi ke step ke sath uncha hota hai')}
-  add('kit','Kitchenware rack',0,1.25,1.25,cut-1.25,'steel','Pateelay, cooker aur fry pan. Purane counter ki jagah');
+  /* seating: a wall bench just inside the gate, kitchenware shelves above head height */
+  const bl=Math.min(7,cut-1.25);
+  if(S.seat)add('sofa','Baithne ki jagah',0,1.25,1.7,bl,'seat','Gate ke sath hi. Deewar wali bench'+(W<18?'':', 2 stool')+' aur chhoti table, '+(W<18?'3':'5')+' log. Samne khula rasta');
+  add('kit',S.seat?'Kitchenware shelf':'Kitchenware rack',0,1.25,S.seat?.95:1.25,cut-1.25,'steel',S.seat?'Bench ke upar, 5.5 ft se shuru, taake sar na lage':'Pateelay, cooker aur fry pan. Purane counter ki jagah');
   add('cubes','Khanon wala rack',0,cut+.3,1.25,D-5.4-cut-.3,'wood','8 khanay lambai mein, 3 unchai mein');
   add('rack','Lakri ka bara rack',W-2,rs,2,re-rs,'wood','Neechay cabinet, upar LED wale shelf');
   add('steps','Lakri ke step',W-3.2,rs+.3,1.2,re-rs-.6,'wood','2 patle step, taake rasta khula rahe');
   /* display tables stand behind the glass, both sides of the gate, so the middle of the floor stays free */
-  {const g=(W-DOORW)/2,n=1;for(let q=0;q<n;q++)add('t'+q,'Display table',g/2-.6,.35,2,1.25,'glass','Sheeshay ke peechay, bahar se bhi nazar aati hain');for(let q=0;q<n;q++)add('t'+(n+q),'Display table',W-g/2-1.6,.35,2,1.25,'glass','')}
+  {const g=(W-DOORW)/2,n=1;for(let q=0;q<n;q++)if(!S.seat)add('t'+q,'Display table',g/2-.6,.35,2,1.25,'glass','Sheeshay ke peechay, bahar se bhi nazar aati hain');for(let q=0;q<n;q++)add('t'+(S.seat?q:n+q),'Display table',W-g/2-1.6,.35,2,1.25,'glass','')}
   /* double-sided racks: start past the door swing, stop short of the counter, equal aisles between */
-  if(S.island){const n=S.racks===1||W<18?1:2,free=W-4.45,w=Math.max(1.8,Math.min(n>1?2:2.4,(free-3*(n+1))/n)),a=(free-n*w)/(n+1);for(let q=0;q<n;q++)add(q?'island2':'island','Double rack',1.25+a+q*(w+a),4,w,D-12.4,S.rack==='iron'?'steel':'wood',(S.rack==='iron'?'Loha, kala powder coat':'Lakri, upar safed pathar')+'. Dono taraf shelf, 4 ft 4 inch uncha')}
+  if(S.island){const n=S.racks===1||W<18?1:2,free=W-4.45,w=Math.max(1.8,Math.min(n>1?2:2.4,(free-3*(n+1))/n)),a=(free-n*w)/(n+1);for(let q=0;q<n;q++)add(q?'island2':'island','Double rack',1.25+a+q*(w+a),n>1&&!q&&S.seat?bl+1.85:4,w,n>1&&!q&&S.seat?D-8.4-bl-1.85:D-12.4,S.rack==='iron'?'steel':'wood',(S.rack==='iron'?'Loha, kala powder coat':'Lakri, upar safed pathar')+'. Dono taraf shelf, 4 ft 4 inch uncha')}
   return L;
 }
 
@@ -26,7 +27,7 @@ export function layout(S){
 export function cams(S){const {w:W,d:D,h:H}=S,t=H-1.3;return[
   {n:1,name:'Gate',at:[W/2,H-1.1,D*.47+.65],to:[W/2,3.6,D],why:'Andar aane wale ka chehra saamne se. Sheeshay ki tez roshni ki wajah se WDR wala camera lein.'},
   {n:2,name:'Cash counter',at:[W-.35,Math.min(8.6,H-2.6),6.2],to:[W*.66,2.6,1.6],why:'Cash, bill aur staff ki jagah. Is mein awaz (mic) bhi rakhein.'},
-  {n:3,name:'Samne baayan kona',at:[2.2,t,D-.5],to:[W*.33,2,D*.4],why:'Kitchenware rack, khanon wala rack, pehle double rack ka rasta aur seerhi ka shuru.'},
+  {n:3,name:'Samne baayan kona',at:[2.2,t,D-.5],to:[W*.33,2,D*.4],why:'Baithne ki jagah, khanon wala rack, pehle double rack ka rasta aur seerhi ka shuru.'},
   {n:4,name:'Samne daayan kona',at:[W-2.6,t,D-.5],to:[W*.66,2,D*.42],why:'Bara rack, step aur doosre double rack ka rasta.'},
   {n:5,name:'Bahar',at:[.2,Math.min(9.4,H-2.5),D+1],to:[W*.62,0,D+4.5],why:'Thara, gate aur poora sheesha, khaas kar raat ke waqt. Waterproof (IP67) lein.',out:1}]}
 
@@ -35,7 +36,7 @@ export const MATS={
   wall:{c:'#e9e4da',r:.9},ceil:{c:'#f4f2ee',r:.95},floor:{c:'#ffffff',r:.13,t:'marble',s:[8,8]},
   oak:{c:'#ffffff',r:.48,t:'oak',s:[5,2.5]},walnut:{c:'#ffffff',r:.42,t:'walnut',s:[5,2.5]},
   iron:{c:'#26282b',r:.42,m:.55},ironback:{c:'#6f747a',r:.5,m:.5},
-  fabric:{c:'#8b9c86',r:.95},cushion:{c:'#b8694a',r:.95},
+  fabric:{c:'#8b9c86',r:.95},cushion:{c:'#76503c',r:.55},
   black:{c:'#17181a',r:.38,m:.3},steel:{c:'#b9bcc0',r:.24,m:1},quartz:{c:'#ffffff',r:.16,t:'quartz',s:[6,6]},
   granite:{c:'#ffffff',r:.28,t:'granite',s:[3,3]},pave:{c:'#ffffff',r:.85,t:'conc',s:[6,6]},road:{c:'#4a4a4c',r:.95},
   plaster:{c:'#cfc4b2',r:.95},shutter:{c:'#8d9399',r:.6,m:.2},fascia:{c:'#1d1f22',r:.35,m:.2},
@@ -142,7 +143,7 @@ export function build(THREE,S,opt={}){
     put('vase',-l/2+1.1,3.39,.75,'#f4f2ed');put('teapot',-l/2+2.5,3.39,1.15,'#27468f');put('mug',-l/2+3.2,3.39,.95,'#27468f',0,1,-.5);put('mug',-l/2+3.4,3.39,1.4,'#27468f',0,1,-.3);
     for(const x of[-l/2+1.9,.45,l/2-1.2]){const py=H-3.4;mesh(cyl(.012,.012,H-py-.25,x,(H+py+.25)/2,1.15),'black');mesh(la([[.05,.45],[.09,.42],[.33,.03],[.35,0],[.33,0],[.07,.4]],28).translate(x,py,1.15),'black');mesh(new THREE.SphereGeometry(.11,12,8).translate(x,py+.18,1.15),'bulb')}}
   /* left wall */
-  i=by.kit;at(.02,mid(i),Q);unit(i.d,1.25,.35,7.7,5,3,'oak',['pateela','cooker','pateela','pan'],{open:1,post:'black',th:.09});
+  i=by.kit;at(.02,mid(i),Q);if(S.seat)unit(i.d,.95,5.5,8,2,3,'oak',['pateela','cooker','pateela'],{open:1,post:'black',th:.07});else unit(i.d,1.25,.35,7.7,5,3,'oak',['pateela','cooker','pateela','pan'],{open:1,post:'black',th:.09});
   i=by.cubes;at(0,mid(i),Q);box(-i.d/2,0,0,i.d,.3,1.15,'black');unit(i.d,1.25,.3,7.7,3,8,'oak',null,{back:'walnut',single:['vase','plate','teapot','bowl','pateela','stack','plate','cooker']});
   /* right wall */
   const mixed=['plate','bowl','mug','vase','teapot','stack','plate','pateela','cooker'];
@@ -159,12 +160,12 @@ export function build(THREE,S,opt={}){
     at(cx,zc+l/2+.05,0);unit(w,ec-.1,.3,4.2,3,2,m0,null,{...o,single:['teapot','plate','vase','pateela','plate','bowl']});box(-w/2+.05,0,0,w-.1,.3,ec-.25,'black');if(fe)box(-w/2,.3,0,w,3.9,.04,'ironback');
     at(cx,zc,Q);box(l/2,0,-w/2-.02,.09,4.23,w+.04,m1);box(-l/2-ec,4.2,-w/2-.05,l+ec+.12,.11,w+.1,cap);
     const Y=4.31;if(id==='island'){put('vase',-l/2+.6,Y,0,'#f4f2ed',0,.8);put('teapot',.3,Y,0,'#27468f');put('mug',1.05,Y,.2,'#27468f',0,1,-.5);put('bowl',l/2-.7,Y,0,'#98ab9b',0,1.25)}else{put('bowl',-l/2+.5,Y,0,'#f4f2ed',0,1.3);put('stack',.2,Y,0,'#f4f2ed');put('vase',l/2-.7,Y,0,'#98ab9b',0,.7)}}
-  /* sofa and side table */
-  if(by.sofa){i=by.sofa;G='main';const w=i.w,n=w<4.2?2:3,soft=(x,y,z,a,h,d,m,b=.07,tilt=0)=>{const p=new THREE.Shape(),u=a/2-b,v=h/2-b;p.moveTo(-u,-v);p.lineTo(u,-v);p.lineTo(u,v);p.lineTo(-u,v);p.closePath();mesh(new THREE.ExtrudeGeometry(p,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:5}).translate(0,0,-(d-2*b)/2).rotateX(tilt).translate(x+a/2,y+h/2,z+d/2),m)};
-    at(i.x,D-i.f-i.d);for(const a of[.12,w-.22])for(const b of[.15,1.5])box(a,0,b,.1,.42,.1,'oak');
-    soft(0,.4,0,w,.5,1.72,'fabric');soft(.02,.85,.02,w-.04,1.75,.42,'fabric',.1,-.05);for(const a of[0,w-.36])soft(a,.6,.02,.36,1.25,1.68,'fabric',.09);
-    const c=(w-.76)/n;for(let q=0;q<n;q++)soft(.38+q*c,.88,.38,c-.02,.5,1.36,'fabric',.11);soft(.45,1.36,.5,1.05,1.0,.34,'cushion',.13,-.22);
-    const tx=w+.6;mesh(cyl(.5,.5,.07,tx,1.72,.85),'quartz');mesh(cyl(.04,.04,1.68,tx,.86,.85),'black');mesh(cyl(.34,.34,.05,tx,.03,.85),'black');put('teapot',tx-.05,1.76,.72,'#f4f2ed',0,.62,.4);put('mug',tx+.22,1.76,1.05,'#f4f2ed',0,.75,-.4)}
+  /* shop seating: wall bench, two stools, small table */
+  if(by.sofa){i=by.sofa;G='main';const l=i.d,n=Math.round(l/1.9),soft=(x,y,z,a,h,d,m,b=.06,tilt=0)=>{const p=new THREE.Shape(),u=a/2-b,v=h/2-b;p.moveTo(-u,-v);p.lineTo(u,-v);p.lineTo(u,v);p.lineTo(-u,v);p.closePath();mesh(new THREE.ExtrudeGeometry(p,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:5}).translate(0,0,-(d-2*b)/2).rotateX(tilt).translate(x+a/2,y+h/2,z+d/2),m)};
+    at(0,mid(i),Q);box(-l/2+.1,0,0,l-.2,.3,1.4,'black');box(-l/2,.3,0,l,.9,1.6,'oak');box(-l/2,1.2,0,l,.06,1.66,'walnut');box(-l/2,1.26,0,l,1.95,.1,'walnut');
+    for(let q=0;q<n;q++){const c=l/n;soft(-l/2+q*c+.02,1.26,.3,c-.04,.3,1.38,'cushion');soft(-l/2+q*c+.02,1.66,.1,c-.04,1.4,.24,'cushion',.06,-.07)}
+    at(0,mid(i));mesh(cyl(.55,.55,.07,3.05,1.55,0),'quartz');mesh(cyl(.045,.045,1.5,3.05,.78,0),'black');mesh(cyl(.36,.36,.05,3.05,.03,0),'black');put('teapot',3,1.59,-.15,'#f4f2ed',0,.62,.4);put('mug',3.3,1.59,.2,'#f4f2ed',0,.75,-.4);
+    if(W>=18)for(const z of[-1.35,1.35]){mesh(cyl(.6,.6,.28,4.65,1.42,z),'cushion');mesh(cyl(.6,.6,.07,4.65,1.24,z),'walnut');for(let q=0;q<4;q++){const t=q*Q+Q/2;mesh(cyl(.035,.035,1.22,4.65+Math.cos(t)*.42,.61,z+Math.sin(t)*.42),'black')}}}
   /* CCTV cameras */
   for(const c of cams(S)){G=c.out?'front':'main';const d=new THREE.Vector3(...c.to).sub(new THREE.Vector3(...c.at)).normalize();cur=new THREE.Matrix4().compose(new THREE.Vector3(...c.at),new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),d),new THREE.Vector3(1,1,1));mesh(cyl(.14,.14,.5,0,0,0,Q),'porc');mesh(cyl(.115,.115,.02,0,0,.26,Q),'black');at(c.at[0],c.at[2],0,c.at[1]);const st=c.out?.5:H-c.at[1];c.n===2?box(.05,-.05,-.05,.35,.1,.1,'porc'):mesh(cyl(.035,.035,st,0,st/2+.05,-.06),'porc')}
   G='main';
@@ -181,7 +182,7 @@ export const SHOTS={
   andar:{p:[9,6,19.5],l:[9,3.7,4],fov:68},
   seerhi:{p:[1.7,8,4.4],l:[11.5,2.2,15],fov:68},
   kona:{p:[17.3,6.4,19.4],l:[7,2.9,7],fov:66},
-  sofa:{p:[9,5.6,8.6],l:[4.9,1.9,3.6],fov:58},
+  sofa:{p:[9.3,5.7,13],l:[1.6,2.3,16.3],fov:60},
   counter:{p:[9,5.7,10.8],l:[12.7,4,1.5],fov:62},
   beech:{p:[2.4,6.3,19.3],l:[8.8,2.3,10],fov:64},
   loha:{p:[2.4,6.3,19.3],l:[8.8,2.3,10],fov:64,S:{rack:'iron'}},

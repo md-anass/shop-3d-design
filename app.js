@@ -24,13 +24,13 @@ function plan(L){
     if(i.id==='stairs'){const N=treads(S),r=(W-3)/N;for(let n=0;n<N;n++)l(3+n*r,0,3+n*r,3);R(3.4,.35,6.6,1,'var(--steel)');T(6.7,.85,'Seerhi upar →');T(1.5,1.5,'Landing',.68);R(W/2+1.2,1.4,W/2-1.4,1.2,'var(--steel)');T(W*.75+.5,2.05,'Staff ki jagah',.7);for(let n=0;n<3;n++)R(0,3+n*.75,2.6,.75,'var(--steel)','stroke="var(--ink)" stroke-width=".05"')}
     else if(i.id==='steps'){l(i.x+.6,y(i.f+i.d),i.x+.6,y(i.f));T(i.x+.62,cy,'Lakri ke step',.68,90)}
     else if(i.id==='cubes'){for(let n=1;n<8;n++)l(0,y(i.f+i.d*n/8),.3,y(i.f+i.d*n/8));T(cx+.12,cy,i.name,.7,90)}
-    else if(i.id==='sofa'){T(cx,cy,'Sofa',.72);o.push(`<circle cx="${i.x+i.w+.6}" cy="${cy}" r=".5" fill="var(--seat)" ${B}/>`)}
-    else if(/^t\d/.test(i.id))T(cx,cy,'Table',.62);else T(cx,cy,i.name,.72,i.w>i.d?0:90)}
+    else if(i.id==='sofa'){T(1.32,cy,'Bench',.62,90);const c=(x,yy,r,k)=>o.push(`<circle cx="${x}" cy="${yy}" r="${r}" fill="var(--${k})" ${B}/>`);c(3.05,cy,.55,'glass');if(W>=18){c(4.65,cy-1.35,.6,'seat');c(4.65,cy+1.35,.6,'seat')}T(3.1,cy+2.7,'Baithak',.62)}
+    else if(/^t\d/.test(i.id))T(cx,cy,'Table',.62);else if(i.id==='kit'&&S.seat)T(.48,cy,'Upar shelf',.62,90);else T(cx,cy,i.name,.72,i.w>i.d?0:90)}
   const dx=W/2-DOORW/2,g=(W-DOORW)/2,h=DOORW/2;R(0,D,dx,.3,'var(--glass)',B);R(dx+DOORW,D,g,.3,'var(--glass)',B);T(g/2,D+.95,'Sheesha '+ft(g),.7);T(W-g/2,D+.95,'Sheesha '+ft(g),.7);T(W/2,D+.95,'Sheeshay ka gate',.62);
   o.push(`<path d="M${dx} ${D}v-${h}a${h} ${h} 0 0 1 ${h} ${h}M${dx+DOORW} ${D}v-${h}a${h} ${h} 0 0 0 -${h} ${h}" fill="none" stroke="var(--red)" stroke-width=".09"/>`);
   R(0,D+.3,W,3.2,'none',B);T(1,D+2.5,"Thara 3'",.72,0,'start');for(let n=0;n<3;n++)R(W/2-3.2,D+3.5+n*.7,6.4,.7,'none',B);
   l(0,-1.4,W,-1.4);l(0,-1.65,0,-1.15);l(W,-1.65,W,-1.15);T(W/2,-2.05,ft(W),.95);l(-1.3,0,-1.3,D);l(-1.55,0,-1.05,0);l(-1.55,D,-1.05,D);T(-2,D/2,ft(D),.95,-90);
-  const is=L.find(i=>i.id==='island'),a0=1.25,a1=is?is.x:W-3.2,a=a1-a0,ay=is?y(is.f+is.d/2):y(D*.36);
+  const is=L.find(i=>i.id==='island'),a0=1.25,a1=is?is.x:W-3.2,a=a1-a0,ay=is?y(is.f+is.d*.6):y(D*.36);
   o.push(`<path d="M${a0+.1} ${ay}H${a1-.1}M${a0+.5} ${ay-.3}l-.4 .3l.4 .3M${a1-.5} ${ay-.3}l.4 .3l-.4 .3" fill="none" stroke="var(--red)" stroke-width=".09"/>`);T((a0+a1)/2,ay-.7,ft(a),.9);
   $('plan').setAttribute('viewBox',`-2.8 -2.8 ${W+4.6} ${D+8.8}`);$('plan').innerHTML=o.join('');
   const two=L.some(i=>i.id==='island2');$('aisle').textContent=is?`${two?'Do double rack, har raste ki chaurai':'Ek double rack, dono taraf ka rasta'} ${ft(a)}${a<2.8?', yeh tang hai':''}. Gate se 4 ft khula hai aur peechay counter tak 3 ft 6 inch.`:`Beech mein ${ft(a)} khuli jagah hai.`;
@@ -79,7 +79,7 @@ async function boot3(){
   /* contact shading is added once the camera rests, so turning stays smooth */
   const cp=new EffectComposer(r),ao=new GTAOPass(sc,cam,8,8);cp.addPass(new RenderPass(sc,cam));cp.addPass(ao);cp.addPass(new OutputPass());cp.renderTarget1.samples=cp.renderTarget2.samples=4;ao.updateGtaoMaterial({radius:1.1,distanceExponent:1.3,thickness:1.2,scale:1.15,samples:16});ao.blendIntensity=1;
   let lens='in';const fov=()=>{const a=cam.aspect,R=Math.PI/360;cam.fov=lens==='cc'?Math.min(98,Math.atan(Math.tan(50*R*2)/a)/R):lens==='in'?(a<1?80:68):a<1?70:55;cam.updateProjectionMatrix()};
-  let inside=false,raf=0,anim=0,rest=0,aoOk=!coarse;const v=new THREE.Vector3(),tops={counter:4.2,back:9.4,cubes:8,stairs:6,kit:8.1,rack:8.6,steps:2.8,t1:3.6,island:5,island2:5,sofa:3.2};
+  let inside=false,raf=0,anim=0,rest=0,aoOk=!coarse;const v=new THREE.Vector3(),tops={counter:4.2,back:9.4,cubes:8,stairs:6,kit:8.1,rack:8.6,steps:2.8,t1:3.6,island:5,island2:5,sofa:3.6};
   function draw(){raf=0;const {w:W,d:D,h:H}=S,p=cam.position,up=p.y>H;vis(up);r.render(sc,cam);tags(up);clearTimeout(rest);if(aoOk)rest=setTimeout(()=>{try{cp.render()}catch(e){aoOk=false;console.warn(e)}},160)}
   function tags(up){const D=S.d,p=cam.position,hide=!S.names||(p.z>D&&!up);$('tags').style.display=hide?'none':'';if(hide)return;const b=st.getBoundingClientRect(),used=[];
     for(const e of $('tags').children){const i=LAY.find(o=>o.id===e.dataset.i);v.set(i.x+i.w/2,tops[i.id],D-i.f-i.d/2).project(cam);const w=e.offsetWidth,x=(v.x+1)/2*b.width-w/2,y=(1-v.y)/2*b.height-12,ok=v.z<1&&x>2&&y>2&&x+w<b.width-2&&y<b.height-64&&!used.some(u=>x<u[0]+u[2]+4&&x+w+4>u[0]&&Math.abs(y-u[1])<25);e.style.visibility=ok?'':'hidden';if(ok){used.push([x,y,w]);e.style.transform=`translate(${x}px,${y}px)`}}}
@@ -92,7 +92,7 @@ async function boot3(){
     const c=/^cam/.test(id)&&cams(S)[id.slice(3)-1];$('camtag').hidden=!c;if(c){$('camtag').textContent='Camera '+c.n+': '+c.name;return fly(eye(c),c.to,true,true)}
     const i1=LAY.find(i=>i.id==='island'),i2=LAY.find(i=>i.id==='island2'),mx=i2?(i1.x+i1.w+i2.x)/2:W/2;
     if(id==='andar')fly([mx,6,D-.6],[W*.45,3.7,4],true);if(id==='wapis')fly([mx,6,5.5],[W/2,3.7,D],true);if(id==='seerhi')fly([1.7,8,4.5],[W*.57,2.2,D*.75],true);if(id==='kona')fly([W-2.7,6.4,D-.6],[W*.35,2.9,D*.35],true);
-    if(id==='counter')fly([mx,5.7,10.8],[W*.635,4,1.5],true);if(id==='sofa')fly([mx,5.6,8.6],[4.9,1.9,3.6],true);if(id==='beech')fly([2.4,6.3,D-.7],[W*.44,2.3,D/2],true);if(id==='rack')fly([W-5.8,5.7,6],[W-1.9,3.2,D*.7],true);if(id==='baayan')fly([mx-.4,5.9,6.4],[.6,3.4,D*.65],true)}
+    if(id==='counter')fly([mx,5.7,10.8],[W*.635,4,1.5],true);if(id==='sofa'){const i=LAY.find(o=>o.id==='sofa'),z=D-i.f-i.d/2;fly([W/2-.7,5.7,z-3],[1.6,2.3,z+.3],true)};if(id==='beech')fly([2.4,6.3,D-.7],[W*.44,2.3,D/2],true);if(id==='rack')fly([W-5.8,5.7,6],[W-1.9,3.2,D*.7],true);if(id==='baayan')fly([mx-.4,5.9,6.4],[.6,3.4,D*.65],true)}
   function item(id){$('camtag').hidden=true;const {w:W,d:D}=S,i=LAY.find(o=>o.id===id),z=D-i.f-i.d/2;if(id==='sofa')return view('sofa');if(id==='stairs')return fly([W*.4,5.6,D*.62],[W*.42,4.4,1.5],true);if(/^island/.test(id)){return S.island&&view('beech')}if(id==='counter'||id==='back')return fly([W*.5,5.5,10.5],[W*.67,3.4,3],true);
     if(i.x<W/4)return fly([4.9,5.4,Math.max(6,z-3)],[i.x,3.6,z],true);fly([id==='rack'?W*.36:Math.max(3.4,i.x-5),5.6,z-3.5],[i.x+1,id==='rack'?4:2,z],true)}
   function walk(s){const d=new THREE.Vector3();cam.getWorldDirection(d);if(inside){d.y=0;d.normalize().multiplyScalar(1.6*s);const {w:W,d:D}=S,p=cam.position,nx=Math.min(W-1,Math.max(1.6,p.x+d.x))-p.x,nz=Math.min(D+9,Math.max(5.4,p.z+d.z))-p.z;p.x+=nx;p.z+=nz;oc.target.x+=nx;oc.target.z+=nz}else{const l=cam.position.distanceTo(oc.target),k=Math.min(78,Math.max(6,l*(s>0?.85:1.18)))/l;cam.position.sub(oc.target).multiplyScalar(k).add(oc.target)}oc.update();need()}
