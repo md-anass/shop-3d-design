@@ -22,24 +22,23 @@ function plan(L){
   if(S.door){R(W,0,.6,D-5.5,'var(--wall)');R(W,D-2.1,.6,2.4,'var(--wall)');T(W+.32,D-3.8,'Side darwaza',.5,90)}else R(W,0,.6,D+.3,'var(--wall)');
   for(const i of L){if(i.id==='counter')o.push(`<path d="M${i.x} 3a1.9 1.9 0 0 0 1.9 1.9H${i.x+i.w}V3.4H${i.x+1.9}V3z" fill="var(--glass)" ${B}/>`);else R(i.x,y(i.f+i.d),i.w,i.d,`var(--${i.c})`,B);const cx=i.x+i.w/2,cy=y(i.f+i.d/2);
     if(i.id==='stairs'){const N=treads(S),r=(W-3)/N;for(let n=0;n<N;n++)l(3+n*r,0,3+n*r,3);R(3.4,.35,6.6,1,'var(--steel)');T(6.7,.85,'Seerhi upar →');T(1.5,1.5,'Landing',.68);R(W/2+1.2,1.4,W/2-1.4,1.2,'var(--steel)');T(W*.75+.5,2.05,'Staff ki jagah',.7);for(let n=0;n<3;n++)R(0,3+n*.75,2.6,.75,'var(--steel)','stroke="var(--ink)" stroke-width=".05"')}
-    else if(i.id==='steps'){T(i.x+.62,cy,'Display step',.68,90)}
     else if(i.id==='cubes'){for(let n=1;n<3;n++)l(0,y(i.f+i.d*n/3),.3,y(i.f+i.d*n/3));T(cx+.12,cy,i.name,.7,90)}
-    else if(i.id==='sofa'){T(1.32,cy,'Bench',.62,90);const c=(x,yy,r,k)=>o.push(`<circle cx="${x}" cy="${yy}" r="${r}" fill="var(--${k})" ${B}/>`);c(3.05,cy,.55,'glass');if(W>=18){c(4.65,cy-1.35,.6,'seat');c(4.65,cy+1.35,.6,'seat')}T(3.1,cy+2.7,'Baithak',.62)}
-    else if(/^t\d/.test(i.id))T(cx,cy,'Table',.62);else if(i.id==='kit'&&S.seat)T(.48,cy,'Upar shelf',.62,90);else T(cx,cy,i.name,.72,i.w>i.d?0:90)}
+    else if(i.id==='sofa'){T(cx,cy,'Baithak',.68);const c=L.find(q=>q.id==='counter');for(const v of[.42,.75])o.push(`<circle cx="${c.x+c.w*v}" cy="5.75" r=".55" fill="var(--seat)" ${B}/>`)}
+    else if(/^t\d/.test(i.id))T(cx,cy,'Display rack',.62);else T(cx,cy,i.name,.72,i.w>i.d?0:90)}
   const dx=W/2-DOORW/2,g=(W-DOORW)/2,h=DOORW/2;R(0,D,dx,.3,'var(--glass)',B);R(dx+DOORW,D,g,.3,'var(--glass)',B);T(g/2,D+.95,'Sheesha '+ft(g),.7);T(W-g/2,D+.95,'Sheesha '+ft(g),.7);T(W/2,D+.95,'Sheeshay ka gate',.62);
   o.push(`<path d="M${dx} ${D}v-${h}a${h} ${h} 0 0 1 ${h} ${h}M${dx+DOORW} ${D}v-${h}a${h} ${h} 0 0 0 -${h} ${h}" fill="none" stroke="var(--red)" stroke-width=".09"/>`);
   R(0,D+.3,W,3.2,'none',B);T(1,D+2.5,"Thara 3'",.72,0,'start');for(let n=0;n<3;n++)R(W/2-3.2,D+3.5+n*.7,6.4,.7,'none',B);
   l(0,-1.4,W,-1.4);l(0,-1.65,0,-1.15);l(W,-1.65,W,-1.15);T(W/2,-2.05,ft(W),.95);l(-2.9,0,-2.9,D);l(-3.15,0,-2.65,0);l(-3.15,D,-2.65,D);T(-3.6,D/2,ft(D),.95,-90);
   /* wall-by-wall measurements */
   const by=Object.fromEntries(L.map(i=>[i.id,i])),chain=(x,a)=>{a=a.filter((v,n)=>!n||v-a[n-1]>.05);l(x,a[0],x,a[a.length-1]);a.forEach((v,n)=>{l(x-.2,v,x+.2,v);if(n&&v-a[n-1]>.55)T(x+(x<0?-.45:.45),(v+a[n-1])/2,ft(v-a[n-1]),.58,x<0?-90:90)})};
-  chain(-1.1,[0,3,5.25,y(by.cubes.f+by.cubes.d),y(by.cubes.f),y(1.25),D]);chain(W+1.1,[0,3,4.9,y(by.rack.f+by.rack.d),y(by.rack.f),D]);
+  chain(-1.1,[0,3,5.25,y(by.cubes.f+by.cubes.d),D]);chain(W+1.1,S.door?[0,3.15,y(by.rack.f),D]:[0,3.15,D]);T(1.55,6.75,'Charhne ki jagah',.42);
   const hd=(a,b,v)=>{o.push(`<path d="M${a+.1} ${v}H${b-.1}M${a+.45} ${v-.25}l-.35 .25l.35 .25M${b-.45} ${v-.25}l.35 .25l-.35 .25" fill="none" stroke="var(--red)" stroke-width=".08"/>`);T((a+b)/2,v-.55,ft(b-a),.75)};
-  {const i1=by.island,i2=by.island2,last=i2||i1;if(last){const v=y(last.f+last.d*.72);if(i2)hd(i1.x+i1.w,i2.x,v);hd(last.x+last.w,W-3.2,v)}
-  T(by.counter.x+by.counter.w/2+.4,5.55,'Lambai '+ft(by.counter.w),.55);}
-  const is=L.find(i=>i.id==='island'),a0=1.25,a1=is?is.x:W-3.2,a=a1-a0,ay=is?y(is.f+is.d*.6):y(D*.36);
+  {const i1=by.island,i2=by.island2,last=i2||i1;if(last){const v=y(last.f+last.d*.72);if(i2)hd(i1.x+i1.w,i2.x,v);hd(last.x+last.w,W-1.6,v)}
+  T(by.counter.x+by.counter.w/2+.4,(S.seat&&by.sofa?6.75:5.55),'Lambai '+ft(by.counter.w),.55);}
+  const is=L.find(i=>i.id==='island'),a0=1.25,a1=is?is.x:W-1.6,a=a1-a0,ay=is?y(is.f+is.d*.6):y(D*.36);
   o.push(`<path d="M${a0+.1} ${ay}H${a1-.1}M${a0+.5} ${ay-.3}l-.4 .3l.4 .3M${a1-.5} ${ay-.3}l.4 .3l-.4 .3" fill="none" stroke="var(--red)" stroke-width=".09"/>`);T((a0+a1)/2,ay-.7,ft(a),.9);
   $('plan').setAttribute('viewBox',`-4.3 -2.8 ${W+6.6} ${D+8.8}`);$('plan').innerHTML=o.join('');
-  const two=L.some(i=>i.id==='island2');$('aisle').textContent=is?`${two?'Do double rack, har raste ki chaurai':'Ek double rack, dono taraf ka rasta'} ${ft(a)}${a<2.8?', yeh tang hai':''}. Gate se 4 ft khula hai aur peechay counter tak 3 ft 6 inch.`:`Beech mein ${ft(a)} khuli jagah hai.`;
+  const two=L.some(i=>i.id==='island2');$('aisle').textContent=is?`${two?'Do double rack, har raste ki chaurai':'Ek double rack, dono taraf ka rasta'} ${ft(a)}${a<2.8?', yeh tang hai':''}. Gate se 4 ft 6 inch aur counter se 4 ft pehle jagah khali hai.`:`Beech mein ${ft(a)} khuli jagah hai.`;
   const ri=(S.h-2.3)/11/((W-3)/11),un=x=>2.3+(x-3)*ri-1.1;$('head').textContent=`Counter ke peechay chhat taqreeban ${ft(un(W/2+2))} se ${ft(un(W-1.5))} unchi hai. Cash wali jagah daayen taraf hai, jahan seedha khara hua ja sakta hai. Asli unchai naap lein.`;
 }
 function list(L){$('list').innerHTML=L.filter(i=>!/^t[123]$|^island2$/.test(i.id)).map(i=>`<button data-i="${i.id}"><b>${i.name}</b><i>${i.id==='t0'?L.filter(q=>/^t\d/.test(q.id)).length+' × ':i.id==='island'&&L.some(q=>q.id==='island2')?'2 × ':''}${ft(Math.max(i.w,i.d))} × ${ft(Math.min(i.w,i.d))}</i><small>${i.note}</small></button>`).join('')}
@@ -97,8 +96,8 @@ async function boot3(){
     if(id==='bahar')fly([W/2-3.4,5.2,D+Math.max(18,W*1.9*k)],[W/2,5.9,D],false);
     const c=/^cam/.test(id)&&cams(S)[id.slice(3)-1];$('camtag').hidden=!c;if(c){$('camtag').textContent='Camera '+c.n+': '+c.name;return fly(eye(c),c.to,true,true)}
     const i1=LAY.find(i=>i.id==='island'),i2=LAY.find(i=>i.id==='island2'),mx=i2?(i1.x+i1.w+i2.x)/2:W/2;
-    if(id==='andar')fly([mx,6,D-.6],[W*.45,3.7,4],true);if(id==='wapis')fly([mx,6,5.5],[W/2,3.7,D],true);if(id==='seerhi')fly([1.7,8,4.5],[W*.57,2.2,D*.75],true);if(id==='kona')fly([W-2.7,6.4,D-.6],[W*.35,2.9,D*.35],true);
-    if(id==='counter')fly([mx,5.7,10.8],[W*.635,4,1.5],true);if(id==='sofa'){const i=LAY.find(o=>o.id==='sofa'),z=D-i.f-i.d/2;fly([W/2-.7,5.7,z-3],[1.6,2.3,z+.3],true)};if(id==='beech')fly([2.4,6.3,D-.7],[W*.44,2.3,D/2],true);if(id==='rack')fly([W-5.8,5.7,6],[W-1.9,3.2,D*.7],true);if(id==='baayan')fly([mx-.4,5.9,6.4],[.6,3.4,D*.65],true)}
+    if(id==='andar')fly([mx,6,D-.5],[mx,3.9,4],true);if(id==='wapis')fly([mx,6,5.5],[W/2,3.7,D],true);if(id==='seerhi')fly([1.7,8,4.5],[W*.57,2.2,D*.75],true);if(id==='kona')fly([W-2.7,6.4,D-.6],[W*.35,2.9,D*.35],true);
+    if(id==='counter')fly([mx,5.8,11.4],[W*.58,3.7,1.5],true);if(id==='sofa')fly([mx+.6,5.8,10.4],[W*.35,2.2,3.6],true);if(id==='beech')fly([2.8,6.3,D-1.6],[W*.49,2.4,D*.48],true);if(id==='rack')fly([W-5.4,5.8,6.8],[W-.7,4.3,D*.7],true);if(id==='baayan')fly([mx-.6,6,6.8],[.6,4.3,D*.68],true)}
   function item(id){$('camtag').hidden=true;const {w:W,d:D}=S,i=LAY.find(o=>o.id===id),z=D-i.f-i.d/2;if(id==='sofa')return view('sofa');if(id==='stairs')return fly([W*.4,5.6,D*.62],[W*.42,4.4,1.5],true);if(/^island/.test(id)){return S.island&&view('beech')}if(id==='counter'||id==='back')return fly([W*.5,5.5,10.5],[W*.67,3.4,3],true);
     if(i.x<W/4)return fly([4.9,5.4,Math.max(6,z-3)],[i.x,3.6,z],true);fly([id==='rack'?W*.36:Math.max(3.4,i.x-5),5.6,z-3.5],[i.x+1,id==='rack'?4:2,z],true)}
   function walk(s){const d=new THREE.Vector3();cam.getWorldDirection(d);if(inside){d.y=0;d.normalize().multiplyScalar(1.6*s);const {w:W,d:D}=S,p=cam.position,nx=Math.min(W-1,Math.max(1.6,p.x+d.x))-p.x,nz=Math.min(D+9,Math.max(5.4,p.z+d.z))-p.z;p.x+=nx;p.z+=nz;oc.target.x+=nx;oc.target.z+=nz}else{const l=cam.position.distanceTo(oc.target),k=Math.min(78,Math.max(6,l*(s>0?.85:1.18)))/l;cam.position.sub(oc.target).multiplyScalar(k).add(oc.target)}oc.update();need()}
