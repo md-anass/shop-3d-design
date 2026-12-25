@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<title>Crockery kitchenware shop naksha</title>
+<meta name="claude:search" content="Realistic pictures, a turnable 3D model and a measured 2D floor plan of a crockery and kitchenware shop with an all-glass front and the counter under the stairs. Look at rendered views, walk inside, see where five CCTV cameras go and what they cover, change width, depth and height in feet. Labels in Roman Urdu. Also: shop interior design, dukaan ka naksha.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1a3f);--ink:light-dark(#14224f,#eef3ff);--soft:light-dark(#dff3f2,#15295f);--line:light-dark(#14224f33,#eef3ff40);--blue:#1f43a8;--red:light-dark(#c9302c,#ff8a80);--wood:light-dark(#e3b981,#8a6236);--steel:light-dark(#c3ccd6,#5a6a82);--glass:light-dark(#8fd8dc,#3aa3ab);--wall:light-dark(#14224f,#c9d6f7);--floor:light-dark(#f5f8fc,#122250)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 14px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 4px;font-weight:700}
+h2{font-size:clamp(26px,3.6vw,36px);line-height:1.1;margin:0 0 8px;font-weight:700}
+h3{font-size:19px;line-height:1.25;margin:0 0 2px}
+p{margin:0 0 12px;max-width:66ch}header p{margin:0}
+#stage{position:relative;height:min(68vh,700px);min-height:400px;background:#cfe6f2;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:#14224f;padding:20px;text-align:center}
+#tags span{position:absolute;left:0;top:0;background:#fff;color:#14224f;font-size:13px;font-weight:600;line-height:1.2;padding:3px 8px;border-radius:4px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px #0005}
+.move{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+button{font-size:16px;line-height:1.2;font-weight:600;font-family:inherit;min-height:44px;padding:8px 14px;border:0;border-radius:6px;cursor:pointer;background:#fff;color:#14224f}
+button:focus-visible,input:focus-visible{outline:3px solid #e0483f;outline-offset:2px}
+.bar{background:var(--blue);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.views{display:flex;flex-wrap:wrap;gap:6px}
+.views button{background:#ffffff24;color:#fff}.views button[aria-pressed=true]{background:#fff;color:#14224f}
+.views button:disabled{opacity:.45;cursor:default}
+.grp{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+#camtag{position:absolute;left:12px;top:12px;background:#000b;color:#fff;font-weight:600;padding:4px 10px;border-radius:4px}#camlist button{grid-column:2;justify-self:start;background:var(--blue);color:#fff;margin-top:6px}
+.bar label{display:flex;align-items:center;gap:8px;min-height:44px}
+.bar input[type=number]{width:76px;font-size:16px;font-weight:600;font-family:inherit;min-height:44px;padding:4px 8px;border:0;border-radius:6px;background:#fff;color:#14224f}
+input[type=checkbox]{width:22px;height:22px;accent-color:#e0483f}
+section{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.in{max-width:1240px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+#plan{width:100%;height:auto;display:block;max-height:1000px}
+#plan text{fill:var(--ink);font-family:inherit;font-weight:600}
+#list{display:grid;border-top:1px solid var(--line)}
+#list button{background:none;color:var(--ink);text-align:left;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-weight:400}
+#list b{font-size:18px}#list small{grid-column:1/-1;font-size:15px;line-height:1.35}#list i{font-style:normal;font-weight:700;color:var(--red);white-space:nowrap}
+#camplan{width:100%;height:auto;display:block;max-height:760px}#camplan text{fill:var(--ink);font-family:inherit;font-weight:700}
+#camlist{margin-bottom:16px;border-top:1px solid var(--line)}#camlist div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line)}#camlist b{font-size:18px}#camlist i{grid-row:1/3;font:700 18px/36px "Baloo Bhaijaan 2",sans-serif;width:36px;height:36px;border-radius:50%;background:#c9302c;color:#fff;text-align:center}#camlist span{font-size:15px;line-height:1.4}
+.ask{background:var(--soft)}
+.ask ol{margin:16px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 36px}
+.ask li p{margin:0}
+#shot{position:relative;background:#15161a}
+#shot img{display:block;width:100%;height:auto;aspect-ratio:8/5;max-height:82vh;object-fit:contain;margin:auto}
+#thumbs{display:flex;gap:6px;overflow-x:auto;background:#15161a;padding:8px max(4vw,16px) 14px}
+#thumbs button{flex:1 0 116px;padding:0 0 6px;background:none;color:#fff;border-radius:4px;font-size:15px;text-align:left;opacity:.72}
+#thumbs button[aria-pressed=true]{opacity:1;box-shadow:0 3px 0 #fff}
+#thumbs img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:4px;margin-bottom:4px}
+#live{padding-bottom:18px}
+</style>
+</head>
+<body>
+<header><h1>Crockery aur kitchenware shop</h1>
+<p>Naya design: samne poora sheesha, counter seerhi ke neechay, beech mein do double rack.</p></header>
+<div id="shot"><img id="big" src="img/bahar.jpg" width="1120" height="700" alt="Bahar se raat ka manzar"></div>
+<div id="thumbs"></div>
+<section id="live"><div class="in"><h2>3D mein khud ghum kar dekhein</h2><p>Ungli ya mouse se ghumayein, "Aagay" aur "Peechay" se chalein. Size badlein to 3D aur 2D dono badal jate hain. Realistic tasveerein 20 × 20 × 12 ft ki hain.</p></div></section>
+<div id="stage"><div id="msg">3D model load ho raha hai…</div><div id="tags"></div><div id="camtag" hidden></div>
+<div class="move"><button id="back" aria-label="Peechay jayein">Peechay</button><button id="fwd" aria-label="Aagay jayein">Aagay</button></div></div>
+
+<div class="bar">
+<div class="views" id="views"></div>
+<div class="grp"><span>CCTV se</span><div class="views" id="camviews"></div></div>
+<label for="w">Chaurai <input id="w" type="number" min="13" max="30" step="0.5"> ft</label>
+<label for="d">Lambai <input id="d" type="number" min="18" max="50" step="0.5"> ft</label>
+<label for="h">Unchai <input id="h" type="number" min="9" max="16" step="0.5"> ft</label>
+<label for="door"><input id="door" type="checkbox"> Side ka darwaza rakhein</label>
+<div class="grp"><span>Beech mein</span><div class="views" id="count" role="group" aria-label="Beech mein kitne double rack"><button data-n="0">Khali</button><button data-n="1">1 rack</button><button data-n="2">2 rack</button></div></div>
+<div class="views" id="mat" role="group" aria-label="Beech wale rack ka material"><button data-m="wood">Lakri</button><button data-m="iron">Loha</button></div>
+<label for="names"><input id="names" type="checkbox"> Naam dikhayein</label>
+</div>
+
+<section><div class="in two">
+<div><h2>2D naksha, upar se</h2><p id="aisle"></p><svg id="plan" role="img" aria-label="Dukaan ka 2D floor plan"></svg></div>
+<div><h2>Kya cheez kahan hai</h2><p>Kisi cheez par click karein to 3D mein wohi samne aa jayegi. Size feet mein hain.</p><div id="list"></div></div>
+</div></section>
+
+<section id="cam"><div class="in two">
+<div><h2>CCTV: 5 camera kahan lagein</h2><p id="cover"></p><svg id="camplan" role="img" aria-label="CCTV cameron ki jagah ka naksha"></svg></div>
+<div><h2>Har camera ka kaam</h2><div id="camlist"></div>
+<p>Recorder (DVR/NVR) seerhi ke neechay wale band store mein, taalay ke andar rakhein. Us ke sath chhota UPS bhi ho taake light jane par recording chalti rahe.</p>
+<p>Agar seerhi upar kisi kamre ya chhat par khulti hai to wahan ek alag camera lagega.</p></div>
+</div></section>
+<section class="ask"><div class="in"><h2>Yeh baatein confirm karein</h2>
+<p>Dukaan ka size aap ka bataya hua hai. Seerhi, darwaze aur furniture ke size andaza hain, kaam shuru karne se pehle mistri se naap lein.</p>
+<ol>
+<li><h3>Dukaan ka asli size</h3><p>Ab naksha aap ke bataye hue size par hai: 20 ft chauri, 20 ft lambi, 12 ft unchi. Yeh naap deewar ke andar se honi chahiye.</p></li>
+<li><h3>Seerhi ke neechay sar ki jagah</h3><p id="head"></p></li>
+<li><h3>Daayen deewar ka darwaza</h3><p>Video mein samne ke paas ek darwaza hai. Model mein abhi band hai, "Side ka darwaza rakhein" se khol kar dekh sakte hain.</p></li>
+<li><h3>Samne ka sheesha</h3><p>Itne baray sheeshay ke liye 12 mm tempered glass lagta hai. Final motai aur fitting sheeshay wala mauqa dekh kar batayega. Raat ke liye shutter ki jagah bhi abhi se sochein.</p></li>
+<li><h3>Purane counter ki jagah</h3><p>Wahan main ne pateelay, cooker aur fry pan ka khula rack rakha hai.</p></li>
+</ol></div></section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
