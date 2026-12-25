@@ -8,7 +8,7 @@ try{take(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const ft=n=>{let f=Math.floor(n+1e-6),i=Math.round((n-f)*12);if(i===12){f++;i=0}return i?f+"' "+i+'"':f+"'"};
 
 /* stills */
-const PICS=[['bahar','Bahar se'],['andar','Gate se andar'],['seerhi','Seerhi se'],['kona','Daayan kona'],['counter','Counter'],['sofa','Baithne ki jagah'],['beech','Double rack, lakri'],['loha','Double rack, loha'],['rack','Bara rack'],['baayan','Baayan rack'],['wapis','Andar se bahar'],['upar','Upar se'],...cams(DEF).map(c=>['cam'+c.n,'Camera '+c.n+', '+c.name])];
+const PICS=[['bahar','Bahar se'],['andar','Gate se andar'],['seerhi','Seerhi se'],['kona','Daayan kona'],['counter','Counter'],['sofa','Baithne ki jagah'],['beech','Double rack, lakri'],['loha','Double rack, loha'],['rack','Daayan rack'],['baayan','Baayan rack'],['wapis','Andar se bahar'],['upar','Upar se'],...cams(DEF).map(c=>['cam'+c.n,'Camera '+c.n+', '+c.name])];
 $('thumbs').innerHTML=PICS.map(([i,n],q)=>`<button data-p="${i}" aria-pressed="${!q}"><img src="img/${i}.jpg" alt="" loading="lazy">${n}</button>`).join('');
 $('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('big').src=`img/${b.dataset.p}.jpg`;$('big').alt=b.textContent;for(const c of $('thumbs').children)c.setAttribute('aria-pressed',c===b)});
 
@@ -19,20 +19,26 @@ function plan(L){
   const {w:W,d:D}=S,y=f=>D-f,o=[],T=(x,yy,s,z=.72,r=0,a='middle')=>o.push(`<text x="${x}" y="${yy}" font-size="${z}" text-anchor="${a}" dominant-baseline="central"${r?` transform="rotate(${r} ${x} ${yy})"`:''}>${s}</text>`),
   R=(x,yy,w,h,fill,ex='')=>o.push(`<rect x="${x}" y="${yy}" width="${w}" height="${h}" fill="${fill}" ${ex}/>`),l=(a,b,c,d,ex='')=>o.push(`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="var(--ink)" stroke-width=".05" ${ex}/>`),B='stroke="var(--ink)" stroke-width=".06"';
   R(0,0,W,D,'var(--floor)');R(-.6,-.6,W+1.2,.6,'var(--wall)');R(-.6,0,.6,D+.3,'var(--wall)');
-  if(S.door){R(W,0,.6,D-5.5,'var(--wall)');R(W,D-2.1,.6,2.4,'var(--wall)');T(W+1.05,D-3.8,'Side darwaza',.72,90)}else R(W,0,.6,D+.3,'var(--wall)');
+  if(S.door){R(W,0,.6,D-5.5,'var(--wall)');R(W,D-2.1,.6,2.4,'var(--wall)');T(W+.32,D-3.8,'Side darwaza',.5,90)}else R(W,0,.6,D+.3,'var(--wall)');
   for(const i of L){if(i.id==='counter')o.push(`<path d="M${i.x} 3a1.9 1.9 0 0 0 1.9 1.9H${i.x+i.w}V3.4H${i.x+1.9}V3z" fill="var(--glass)" ${B}/>`);else R(i.x,y(i.f+i.d),i.w,i.d,`var(--${i.c})`,B);const cx=i.x+i.w/2,cy=y(i.f+i.d/2);
     if(i.id==='stairs'){const N=treads(S),r=(W-3)/N;for(let n=0;n<N;n++)l(3+n*r,0,3+n*r,3);R(3.4,.35,6.6,1,'var(--steel)');T(6.7,.85,'Seerhi upar →');T(1.5,1.5,'Landing',.68);R(W/2+1.2,1.4,W/2-1.4,1.2,'var(--steel)');T(W*.75+.5,2.05,'Staff ki jagah',.7);for(let n=0;n<3;n++)R(0,3+n*.75,2.6,.75,'var(--steel)','stroke="var(--ink)" stroke-width=".05"')}
-    else if(i.id==='steps'){l(i.x+.6,y(i.f+i.d),i.x+.6,y(i.f));T(i.x+.62,cy,'Lakri ke step',.68,90)}
-    else if(i.id==='cubes'){for(let n=1;n<8;n++)l(0,y(i.f+i.d*n/8),.3,y(i.f+i.d*n/8));T(cx+.12,cy,i.name,.7,90)}
+    else if(i.id==='steps'){T(i.x+.62,cy,'Display step',.68,90)}
+    else if(i.id==='cubes'){for(let n=1;n<3;n++)l(0,y(i.f+i.d*n/3),.3,y(i.f+i.d*n/3));T(cx+.12,cy,i.name,.7,90)}
     else if(i.id==='sofa'){T(1.32,cy,'Bench',.62,90);const c=(x,yy,r,k)=>o.push(`<circle cx="${x}" cy="${yy}" r="${r}" fill="var(--${k})" ${B}/>`);c(3.05,cy,.55,'glass');if(W>=18){c(4.65,cy-1.35,.6,'seat');c(4.65,cy+1.35,.6,'seat')}T(3.1,cy+2.7,'Baithak',.62)}
     else if(/^t\d/.test(i.id))T(cx,cy,'Table',.62);else if(i.id==='kit'&&S.seat)T(.48,cy,'Upar shelf',.62,90);else T(cx,cy,i.name,.72,i.w>i.d?0:90)}
   const dx=W/2-DOORW/2,g=(W-DOORW)/2,h=DOORW/2;R(0,D,dx,.3,'var(--glass)',B);R(dx+DOORW,D,g,.3,'var(--glass)',B);T(g/2,D+.95,'Sheesha '+ft(g),.7);T(W-g/2,D+.95,'Sheesha '+ft(g),.7);T(W/2,D+.95,'Sheeshay ka gate',.62);
   o.push(`<path d="M${dx} ${D}v-${h}a${h} ${h} 0 0 1 ${h} ${h}M${dx+DOORW} ${D}v-${h}a${h} ${h} 0 0 0 -${h} ${h}" fill="none" stroke="var(--red)" stroke-width=".09"/>`);
   R(0,D+.3,W,3.2,'none',B);T(1,D+2.5,"Thara 3'",.72,0,'start');for(let n=0;n<3;n++)R(W/2-3.2,D+3.5+n*.7,6.4,.7,'none',B);
-  l(0,-1.4,W,-1.4);l(0,-1.65,0,-1.15);l(W,-1.65,W,-1.15);T(W/2,-2.05,ft(W),.95);l(-1.3,0,-1.3,D);l(-1.55,0,-1.05,0);l(-1.55,D,-1.05,D);T(-2,D/2,ft(D),.95,-90);
+  l(0,-1.4,W,-1.4);l(0,-1.65,0,-1.15);l(W,-1.65,W,-1.15);T(W/2,-2.05,ft(W),.95);l(-2.9,0,-2.9,D);l(-3.15,0,-2.65,0);l(-3.15,D,-2.65,D);T(-3.6,D/2,ft(D),.95,-90);
+  /* wall-by-wall measurements */
+  const by=Object.fromEntries(L.map(i=>[i.id,i])),chain=(x,a)=>{a=a.filter((v,n)=>!n||v-a[n-1]>.05);l(x,a[0],x,a[a.length-1]);a.forEach((v,n)=>{l(x-.2,v,x+.2,v);if(n&&v-a[n-1]>.55)T(x+(x<0?-.45:.45),(v+a[n-1])/2,ft(v-a[n-1]),.58,x<0?-90:90)})};
+  chain(-1.1,[0,3,5.25,y(by.cubes.f+by.cubes.d),y(by.cubes.f),y(1.25),D]);chain(W+1.1,[0,3,4.9,y(by.rack.f+by.rack.d),y(by.rack.f),D]);
+  const hd=(a,b,v)=>{o.push(`<path d="M${a+.1} ${v}H${b-.1}M${a+.45} ${v-.25}l-.35 .25l.35 .25M${b-.45} ${v-.25}l.35 .25l-.35 .25" fill="none" stroke="var(--red)" stroke-width=".08"/>`);T((a+b)/2,v-.55,ft(b-a),.75)};
+  {const i1=by.island,i2=by.island2,last=i2||i1;if(last){const v=y(last.f+last.d*.72);if(i2)hd(i1.x+i1.w,i2.x,v);hd(last.x+last.w,W-3.2,v)}
+  T(by.counter.x+by.counter.w/2+.4,5.55,'Lambai '+ft(by.counter.w),.55);}
   const is=L.find(i=>i.id==='island'),a0=1.25,a1=is?is.x:W-3.2,a=a1-a0,ay=is?y(is.f+is.d*.6):y(D*.36);
   o.push(`<path d="M${a0+.1} ${ay}H${a1-.1}M${a0+.5} ${ay-.3}l-.4 .3l.4 .3M${a1-.5} ${ay-.3}l.4 .3l-.4 .3" fill="none" stroke="var(--red)" stroke-width=".09"/>`);T((a0+a1)/2,ay-.7,ft(a),.9);
-  $('plan').setAttribute('viewBox',`-2.8 -2.8 ${W+4.6} ${D+8.8}`);$('plan').innerHTML=o.join('');
+  $('plan').setAttribute('viewBox',`-4.3 -2.8 ${W+6.6} ${D+8.8}`);$('plan').innerHTML=o.join('');
   const two=L.some(i=>i.id==='island2');$('aisle').textContent=is?`${two?'Do double rack, har raste ki chaurai':'Ek double rack, dono taraf ka rasta'} ${ft(a)}${a<2.8?', yeh tang hai':''}. Gate se 4 ft khula hai aur peechay counter tak 3 ft 6 inch.`:`Beech mein ${ft(a)} khuli jagah hai.`;
   const ri=(S.h-2.3)/11/((W-3)/11),un=x=>2.3+(x-3)*ri-1.1;$('head').textContent=`Counter ke peechay chhat taqreeban ${ft(un(W/2+2))} se ${ft(un(W-1.5))} unchi hai. Cash wali jagah daayen taraf hai, jahan seedha khara hua ja sakta hai. Asli unchai naap lein.`;
 }
@@ -62,7 +68,7 @@ async function boot3(){
     else if(m.glass)mt[k]=new THREE.MeshStandardMaterial({color:m.c,roughness:.03,transparent:true,opacity:k==='glass'?.13:.25,envMapIntensity:1.4,depthWrite:false});
     else{mt[k]=new THREE.MeshStandardMaterial({color:m.c,roughness:m.r??.8,metalness:m.m||0,side:/porc|inox|nonstick/.test(k)?2:0});
       if(m.t){const t=tx[m.t],d=new THREE.DataTexture(t.data,t.w,t.h);d.colorSpace=THREE.SRGBColorSpace;d.wrapS=d.wrapT=THREE.RepeatWrapping;d.magFilter=THREE.LinearFilter;d.minFilter=THREE.LinearMipmapLinearFilter;d.generateMipmaps=true;d.anisotropy=8;d.needsUpdate=true;mt[k].map=d}}}
-  {const c=document.createElement('canvas');c.width=1024;c.height=150;const x=c.getContext('2d');x.font='600 92px "Segoe UI",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText('Crockery & Kitchenware',512,78,1000);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;mt.sign=new THREE.MeshBasicMaterial({map:t,transparent:true,color:new THREE.Color(1.6,1.5,1.3)})}
+  {const c=document.createElement('canvas');c.width=1024;c.height=220;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='600 88px "Segoe UI",system-ui,sans-serif';x.fillText('Crockery & Kitchenware',512,62,1000);x.direction='rtl';x.font='600 74px "Segoe UI","Noto Nastaliq Urdu","Noto Naskh Arabic",system-ui,sans-serif';x.fillText('کراکری اینڈ کچن ویئر',512,160,900);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;mt.sign=new THREE.MeshBasicMaterial({map:t,transparent:true,color:new THREE.Color(1.6,1.5,1.3)})}
   const pm=new THREE.PMREMGenerator(r);let root,grp={},env,LAY;
   function make(L){LAY=L;if(root){sc.remove(root);root.traverse(o=>{o.geometry&&o.geometry.dispose();o.isInstancedMesh&&o.dispose()})}
     const {w:W,d:D,h:H}=S,B=build(THREE,S);root=new THREE.Group();sc.add(root);grp={};
@@ -88,7 +94,7 @@ async function boot3(){
     const go=t=>{let k=ms?Math.min(1,Math.max(0,(t-t0)/ms)):1;k=k*k*(3-2*k);cam.position.lerpVectors(p0,P,k);oc.target.lerpVectors(l0,L,k);if(k<1){cam.lookAt(oc.target);need();anim=requestAnimationFrame(go)}else{oc.update();need()}};ms?anim=requestAnimationFrame(go):go(0)}
   function view(id){const {w:W,d:D,h:H}=S,a=cam.aspect,k=1/Math.min(a,1.5);
     if(id==='upar'){const R=Math.max(D*1.05,W*1.5/Math.min(a,1.4))+H*.45;fly([W/2,R*.84,D/2+R*.62],[W/2,1,D/2+.3],false)}
-    if(id==='bahar')fly([W/2-3.4,4.8,D+Math.max(16,W*1.55*k)],[W/2,4.9,D],false);
+    if(id==='bahar')fly([W/2-3.4,5.2,D+Math.max(18,W*1.9*k)],[W/2,5.9,D],false);
     const c=/^cam/.test(id)&&cams(S)[id.slice(3)-1];$('camtag').hidden=!c;if(c){$('camtag').textContent='Camera '+c.n+': '+c.name;return fly(eye(c),c.to,true,true)}
     const i1=LAY.find(i=>i.id==='island'),i2=LAY.find(i=>i.id==='island2'),mx=i2?(i1.x+i1.w+i2.x)/2:W/2;
     if(id==='andar')fly([mx,6,D-.6],[W*.45,3.7,4],true);if(id==='wapis')fly([mx,6,5.5],[W/2,3.7,D],true);if(id==='seerhi')fly([1.7,8,4.5],[W*.57,2.2,D*.75],true);if(id==='kona')fly([W-2.7,6.4,D-.6],[W*.35,2.9,D*.35],true);
@@ -101,7 +107,7 @@ async function boot3(){
   return{make,view,item,walk,need};
 }
 
-let LAY;const VIEWS=[['andar','Gate se andar'],['bahar','Bahar se'],['seerhi','Seerhi se'],['kona','Daayan kona'],['counter','Counter'],['sofa','Baithne ki jagah'],['beech','Double rack'],['rack','Bara rack'],['baayan','Baayan rack'],['wapis','Andar se bahar'],['upar','Upar se']];
+let LAY;const VIEWS=[['andar','Gate se andar'],['bahar','Bahar se'],['seerhi','Seerhi se'],['kona','Daayan kona'],['counter','Counter'],['sofa','Baithne ki jagah'],['beech','Double rack'],['rack','Daayan rack'],['baayan','Baayan rack'],['wapis','Andar se bahar'],['upar','Upar se']];
 $('camviews').innerHTML=[1,2,3,4,5].map(n=>`<button data-v="cam${n}" aria-pressed="false">Camera ${n}</button>`).join('');
 $('views').innerHTML=VIEWS.map(([i,n])=>`<button data-v="${i}" aria-pressed="false">${n}</button>`).join('');
 const press=id=>{for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===id)};let last='andar';
