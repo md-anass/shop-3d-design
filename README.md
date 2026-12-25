@@ -5,7 +5,8 @@
 **Live link:** https://md-anass.github.io/shop-3d-design/
 
 - 11 angle aur 5 CCTV camera ke view, har ek ka apna button
-- Gate ke paas customer ke baithne ki jagah
+- Counter seerhi ke neechay, customer ki baithak us ke bilkul sath
+- Dono deewaron par poori racking, upar carton ki khuli jagah
 - Beech mein 0, 1 ya 2 double rack, lakri ya lohay ke
 - Size feet mein badlein to 3D aur 2D dono badal jate hain
 
