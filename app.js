@@ -3,12 +3,12 @@ import {check,HFOV} from './cctv.js';
 const $=i=>document.getElementById(i),KEY='crockery-naksha-4';
 const S={...DEF,names:false},LIM={w:[15,30],d:[20,50],h:[10,16]};
 const take=o=>{for(const k in S)if(o&&typeof o[k]===typeof S[k])S[k]=LIM[k]?Math.min(LIM[k][1],Math.max(LIM[k][0],o[k])):o[k]};
-const mats=()=>{S.racks=S.racks===1?1:2;const n=S.island?S.racks:0;for(const b of $('count').children){b.setAttribute('aria-pressed',+b.dataset.n===n);b.disabled=b.dataset.n==='2'&&S.w<18}if(S.rack!=='iron')S.rack='wood';for(const b of $('mat').children){b.setAttribute('aria-pressed',b.dataset.m===S.rack);b.disabled=!S.island}};
+const mats=()=>{S.racks=S.racks===1?1:2;const n=S.island?S.racks:0;for(const b of $('count').children){b.setAttribute('aria-pressed',+b.dataset.n===n);b.disabled=b.dataset.n==='2'&&S.w<18}document.querySelector('[data-v=sofa]').hidden=!layout(S).some(i=>i.id==='sofa');if(S.rack!=='iron')S.rack='wood';for(const b of $('mat').children){b.setAttribute('aria-pressed',b.dataset.m===S.rack);b.disabled=!S.island}};
 try{take(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const ft=n=>{let f=Math.floor(n+1e-6),i=Math.round((n-f)*12);if(i===12){f++;i=0}return i?f+"' "+i+'"':f+"'"};
 
 /* stills */
-const PICS=[['bahar','Bahar se'],['andar','Gate se andar'],['seerhi','Seerhi se'],['kona','Daayan kona'],['counter','Counter'],['beech','Double rack, lakri'],['loha','Double rack, loha'],['rack','Bara rack'],['baayan','Baayan rack'],['wapis','Andar se bahar'],['upar','Upar se'],...cams(DEF).map(c=>['cam'+c.n,'Camera '+c.n+', '+c.name])];
+const PICS=[['bahar','Bahar se'],['andar','Gate se andar'],['seerhi','Seerhi se'],['kona','Daayan kona'],['counter','Counter'],['sofa','Baithne ki jagah'],['beech','Double rack, lakri'],['loha','Double rack, loha'],['rack','Bara rack'],['baayan','Baayan rack'],['wapis','Andar se bahar'],['upar','Upar se'],...cams(DEF).map(c=>['cam'+c.n,'Camera '+c.n+', '+c.name])];
 $('thumbs').innerHTML=PICS.map(([i,n],q)=>`<button data-p="${i}" aria-pressed="${!q}"><img src="img/${i}.jpg" alt="" loading="lazy">${n}</button>`).join('');
 $('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('big').src=`img/${b.dataset.p}.jpg`;$('big').alt=b.textContent;for(const c of $('thumbs').children)c.setAttribute('aria-pressed',c===b)});
 
@@ -24,6 +24,7 @@ function plan(L){
     if(i.id==='stairs'){const N=treads(S),r=(W-3)/N;for(let n=0;n<N;n++)l(3+n*r,0,3+n*r,3);R(3.4,.35,6.6,1,'var(--steel)');T(6.7,.85,'Seerhi upar →');T(1.5,1.5,'Landing',.68);R(W/2+1.2,1.4,W/2-1.4,1.2,'var(--steel)');T(W*.75+.5,2.05,'Staff ki jagah',.7);for(let n=0;n<3;n++)R(0,3+n*.75,2.6,.75,'var(--steel)','stroke="var(--ink)" stroke-width=".05"')}
     else if(i.id==='steps'){l(i.x+.6,y(i.f+i.d),i.x+.6,y(i.f));T(i.x+.62,cy,'Lakri ke step',.68,90)}
     else if(i.id==='cubes'){for(let n=1;n<8;n++)l(0,y(i.f+i.d*n/8),.3,y(i.f+i.d*n/8));T(cx+.12,cy,i.name,.7,90)}
+    else if(i.id==='sofa'){T(cx,cy,'Sofa',.72);o.push(`<circle cx="${i.x+i.w+.6}" cy="${cy}" r=".5" fill="var(--seat)" ${B}/>`)}
     else if(/^t\d/.test(i.id))T(cx,cy,'Table',.62);else T(cx,cy,i.name,.72,i.w>i.d?0:90)}
   const dx=W/2-DOORW/2,g=(W-DOORW)/2,h=DOORW/2;R(0,D,dx,.3,'var(--glass)',B);R(dx+DOORW,D,g,.3,'var(--glass)',B);T(g/2,D+.95,'Sheesha '+ft(g),.7);T(W-g/2,D+.95,'Sheesha '+ft(g),.7);T(W/2,D+.95,'Sheeshay ka gate',.62);
   o.push(`<path d="M${dx} ${D}v-${h}a${h} ${h} 0 0 1 ${h} ${h}M${dx+DOORW} ${D}v-${h}a${h} ${h} 0 0 0 -${h} ${h}" fill="none" stroke="var(--red)" stroke-width=".09"/>`);
@@ -78,7 +79,7 @@ async function boot3(){
   /* contact shading is added once the camera rests, so turning stays smooth */
   const cp=new EffectComposer(r),ao=new GTAOPass(sc,cam,8,8);cp.addPass(new RenderPass(sc,cam));cp.addPass(ao);cp.addPass(new OutputPass());cp.renderTarget1.samples=cp.renderTarget2.samples=4;ao.updateGtaoMaterial({radius:1.1,distanceExponent:1.3,thickness:1.2,scale:1.15,samples:16});ao.blendIntensity=1;
   let lens='in';const fov=()=>{const a=cam.aspect,R=Math.PI/360;cam.fov=lens==='cc'?Math.min(98,Math.atan(Math.tan(50*R*2)/a)/R):lens==='in'?(a<1?80:68):a<1?70:55;cam.updateProjectionMatrix()};
-  let inside=false,raf=0,anim=0,rest=0,aoOk=!coarse;const v=new THREE.Vector3(),tops={counter:4.2,back:9.4,cubes:8,stairs:6,kit:8.1,rack:8.6,steps:2.8,t1:3.6,island:5,island2:5};
+  let inside=false,raf=0,anim=0,rest=0,aoOk=!coarse;const v=new THREE.Vector3(),tops={counter:4.2,back:9.4,cubes:8,stairs:6,kit:8.1,rack:8.6,steps:2.8,t1:3.6,island:5,island2:5,sofa:3.2};
   function draw(){raf=0;const {w:W,d:D,h:H}=S,p=cam.position,up=p.y>H;vis(up);r.render(sc,cam);tags(up);clearTimeout(rest);if(aoOk)rest=setTimeout(()=>{try{cp.render()}catch(e){aoOk=false;console.warn(e)}},160)}
   function tags(up){const D=S.d,p=cam.position,hide=!S.names||(p.z>D&&!up);$('tags').style.display=hide?'none':'';if(hide)return;const b=st.getBoundingClientRect(),used=[];
     for(const e of $('tags').children){const i=LAY.find(o=>o.id===e.dataset.i);v.set(i.x+i.w/2,tops[i.id],D-i.f-i.d/2).project(cam);const w=e.offsetWidth,x=(v.x+1)/2*b.width-w/2,y=(1-v.y)/2*b.height-12,ok=v.z<1&&x>2&&y>2&&x+w<b.width-2&&y<b.height-64&&!used.some(u=>x<u[0]+u[2]+4&&x+w+4>u[0]&&Math.abs(y-u[1])<25);e.style.visibility=ok?'':'hidden';if(ok){used.push([x,y,w]);e.style.transform=`translate(${x}px,${y}px)`}}}
@@ -91,8 +92,8 @@ async function boot3(){
     const c=/^cam/.test(id)&&cams(S)[id.slice(3)-1];$('camtag').hidden=!c;if(c){$('camtag').textContent='Camera '+c.n+': '+c.name;return fly(eye(c),c.to,true,true)}
     const i1=LAY.find(i=>i.id==='island'),i2=LAY.find(i=>i.id==='island2'),mx=i2?(i1.x+i1.w+i2.x)/2:W/2;
     if(id==='andar')fly([mx,6,D-.6],[W*.45,3.7,4],true);if(id==='wapis')fly([mx,6,5.5],[W/2,3.7,D],true);if(id==='seerhi')fly([1.7,8,4.5],[W*.57,2.2,D*.75],true);if(id==='kona')fly([W-2.7,6.4,D-.6],[W*.35,2.9,D*.35],true);
-    if(id==='counter')fly([mx,5.7,10.8],[W*.635,4,1.5],true);if(id==='beech')fly([2.4,6.3,D-.7],[W*.44,2.3,D/2],true);if(id==='rack')fly([W-5.8,5.7,6],[W-1.9,3.2,D*.7],true);if(id==='baayan')fly([mx-.4,5.9,6.4],[.6,3.4,D*.65],true)}
-  function item(id){$('camtag').hidden=true;const {w:W,d:D}=S,i=LAY.find(o=>o.id===id),z=D-i.f-i.d/2;if(id==='stairs')return fly([W*.4,5.6,D*.62],[W*.42,4.4,1.5],true);if(/^island/.test(id)){return S.island&&view('beech')}if(id==='counter'||id==='back')return fly([W*.5,5.5,10.5],[W*.67,3.4,3],true);
+    if(id==='counter')fly([mx,5.7,10.8],[W*.635,4,1.5],true);if(id==='sofa')fly([mx,5.6,8.6],[4.9,1.9,3.6],true);if(id==='beech')fly([2.4,6.3,D-.7],[W*.44,2.3,D/2],true);if(id==='rack')fly([W-5.8,5.7,6],[W-1.9,3.2,D*.7],true);if(id==='baayan')fly([mx-.4,5.9,6.4],[.6,3.4,D*.65],true)}
+  function item(id){$('camtag').hidden=true;const {w:W,d:D}=S,i=LAY.find(o=>o.id===id),z=D-i.f-i.d/2;if(id==='sofa')return view('sofa');if(id==='stairs')return fly([W*.4,5.6,D*.62],[W*.42,4.4,1.5],true);if(/^island/.test(id)){return S.island&&view('beech')}if(id==='counter'||id==='back')return fly([W*.5,5.5,10.5],[W*.67,3.4,3],true);
     if(i.x<W/4)return fly([4.9,5.4,Math.max(6,z-3)],[i.x,3.6,z],true);fly([id==='rack'?W*.36:Math.max(3.4,i.x-5),5.6,z-3.5],[i.x+1,id==='rack'?4:2,z],true)}
   function walk(s){const d=new THREE.Vector3();cam.getWorldDirection(d);if(inside){d.y=0;d.normalize().multiplyScalar(1.6*s);const {w:W,d:D}=S,p=cam.position,nx=Math.min(W-1,Math.max(1.6,p.x+d.x))-p.x,nz=Math.min(D+9,Math.max(5.4,p.z+d.z))-p.z;p.x+=nx;p.z+=nz;oc.target.x+=nx;oc.target.z+=nz}else{const l=cam.position.distanceTo(oc.target),k=Math.min(78,Math.max(6,l*(s>0?.85:1.18)))/l;cam.position.sub(oc.target).multiplyScalar(k).add(oc.target)}oc.update();need()}
   const size=()=>{const w=st.clientWidth,h=st.clientHeight;r.setSize(w,h,false);cp.setPixelRatio(r.getPixelRatio());cp.setSize(w,h);cam.aspect=w/h;fov();need()};
@@ -100,7 +101,7 @@ async function boot3(){
   return{make,view,item,walk,need};
 }
 
-let LAY;const VIEWS=[['andar','Gate se andar'],['bahar','Bahar se'],['seerhi','Seerhi se'],['kona','Daayan kona'],['counter','Counter'],['beech','Double rack'],['rack','Bara rack'],['baayan','Baayan rack'],['wapis','Andar se bahar'],['upar','Upar se']];
+let LAY;const VIEWS=[['andar','Gate se andar'],['bahar','Bahar se'],['seerhi','Seerhi se'],['kona','Daayan kona'],['counter','Counter'],['sofa','Baithne ki jagah'],['beech','Double rack'],['rack','Bara rack'],['baayan','Baayan rack'],['wapis','Andar se bahar'],['upar','Upar se']];
 $('camviews').innerHTML=[1,2,3,4,5].map(n=>`<button data-v="cam${n}" aria-pressed="false">Camera ${n}</button>`).join('');
 $('views').innerHTML=VIEWS.map(([i,n])=>`<button data-v="${i}" aria-pressed="false">${n}</button>`).join('');
 const press=id=>{for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===id)};let last='andar';
@@ -108,12 +109,12 @@ function go(id){last=id;press(id);T3&&T3.view(id)}
 function all(mesh=true){mats();LAY=layout(S);plan(LAY);list(LAY);cctv(LAY);if(T3){mesh&&T3.make(LAY);T3.need()}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 for(const k of['w','d','h']){$(k).min=LIM[k][0];$(k).max=LIM[k][1];$(k).addEventListener('change',e=>{const n=parseFloat(e.target.value);if(isFinite(n))take({[k]:n});e.target.value=S[k];all();go(last)})}
 $('count').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;S.island=n>0;if(n)S.racks=n;all();go(last)});
-for(const k of['door','names'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;all(k!=='names')});
+for(const k of['door','seat','names'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;all(k!=='names')});
 $('mat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===S.rack)return;S.rack=b.dataset.m;all();go('beech')});
 for(const q of['views','camviews'])$(q).addEventListener('click',e=>{const b=e.target.closest('button');b&&go(b.dataset.v)});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!T3)return;press('');T3.item(b.dataset.i);$('stage').scrollIntoView({behavior:'smooth',block:'start'})});
 $('camlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!T3)return;go(b.dataset.c);$('stage').scrollIntoView({behavior:'smooth',block:'start'})});
 $('fwd').addEventListener('click',()=>T3&&T3.walk(1));$('back').addEventListener('click',()=>T3&&T3.walk(-1));
-const start=async d=>{take(d);for(const k of['w','d','h'])$(k).value=S[k];for(const k of['door','names'])$(k).checked=S[k];all();
+const start=async d=>{take(d);for(const k of['w','d','h'])$(k).value=S[k];for(const k of['door','seat','names'])$(k).checked=S[k];all();
   try{const t=await boot3();T3=null;t.view(last);T3=t;press(last)}catch(e){console.error(e);const m=$('msg');if(m)m.textContent='3D yahan load nahi hua. Upar ki tasveerein aur neechay ka 2D naksha dekhein.'}};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({...S}));hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});

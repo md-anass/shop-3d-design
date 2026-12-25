@@ -3,7 +3,7 @@ import {layout,cams} from './scene.js';
 export const HFOV=100,VFOV=56; // a common 2.8 mm lens
 export function check(S){
   const {w:W,d:D,h:H}=S,L=layout(S),by=Object.fromEntries(L.map(i=>[i.id,i])),B=[],add=(x0,x1,y0,y1,z0,z1)=>B.push([x0,y0,z0,x1,y1,z1]),it=(i,y1,y0=0)=>add(i.x,i.x+i.w,y0,y1,D-i.f-i.d,D-i.f);
-  it(by.kit,7.7);it(by.cubes,7.7);it(by.steps,1.5);add(W-2,W,0,2.8,D-by.rack.f-by.rack.d,D-by.rack.f);add(W-1.3,W,2.8,8.3,D-by.rack.f-by.rack.d,D-by.rack.f);add(by.counter.x,W-2.6,0,3.4,3.4,4.9);for(const k of['island','island2'])if(by[k])it(by[k],4.35);
+  it(by.kit,7.7);it(by.cubes,7.7);it(by.steps,1.5);add(W-2,W,0,2.8,D-by.rack.f-by.rack.d,D-by.rack.f);add(W-1.3,W,2.8,8.3,D-by.rack.f-by.rack.d,D-by.rack.f);add(by.counter.x,W-2.6,0,3.4,3.4,4.9);if(by.sofa)it(by.sofa,2.6);for(const k of['island','island2'])if(by[k])it(by[k],4.35);
   add(0,W,H-.95,H,D*.47-.5,D*.47+.5);add(0,3,0,2.3,0,3);add(0,2.6,0,1.7,3,5.2);
   const sl=(H-2.3)/(W-3),ux=W*.5+.6,N=30;for(let q=0;q<N;q++){const a=3+(W-3)*q/N,b=3+(W-3)*(q+1)/N;add(a,b,a<ux?0:2.3+(a-3)*sl-1.1,2.3+(b-3)*sl,0,3)}
   for(let q=0;q<12;q++){const a=by.back.x+by.back.w*q/12;add(a,a+by.back.w/12,0,2.3+(a-3)*sl-1.1,0,1)}

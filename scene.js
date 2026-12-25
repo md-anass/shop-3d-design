@@ -1,12 +1,14 @@
 /* The shop itself: layout, geometry, materials. Shared by the live 3D page and the still renderer.
    Units are feet. x = from left wall, y = up, z = from back wall (front glass at z = D). */
-export const DEF={w:20,d:20,h:12,door:false,island:true,racks:2,rack:'wood'};
+export const DEF={w:20,d:20,h:12,door:false,island:true,racks:2,rack:'wood',seat:true};
 export const DOORW=5, treads=S=>Math.round((S.h-2.3)/.65);
 
 export function layout(S){
   const {w:W,d:D}=S,rs=S.door?5.8:2,re=D-8.3,cut=.35*D,L=[];
   const add=(id,name,x,f,w,d,c,note)=>L.push({id,name,x,f,w,d,c,note});
   add('counter','Counter',W*.5-1.2,D-4.9,W*.5-1.4,1.9,'glass','Baayen taraf golai se seerhi ke panel ke sath band. Staff daayen taraf se andar jata hai');
+  /* seating uses the empty wall between the stair foot and the counter */
+  {const w=Math.min(5.4,W*.5-1.2-3.2-1.2);if(S.seat&&w>=2.6)add('sofa','Baithne ki jagah',3.2,D-4.85,w,1.75,'seat',(w<4.2?'2':'2 se 3')+' log baith sakte hain, sath chhoti table. Rasta khula rehta hai')}
   add('stairs','Seerhi',0,D-3,W,3,'steel','Pehle se bani hui, baayen se daayen upar jati hai. Neechay store');
   {const t=(W-3)/treads(S),j=Math.ceil((W*.5+.7-3)/t),x=3+j*t;add('back','Seerhi wala rack',x,D-1,W-x,1,'wood','Counter ke peechay deewar par. Har khana seerhi ke step ke sath uncha hota hai')}
   add('kit','Kitchenware rack',0,1.25,1.25,cut-1.25,'steel','Pateelay, cooker aur fry pan. Purane counter ki jagah');
@@ -33,6 +35,7 @@ export const MATS={
   wall:{c:'#e9e4da',r:.9},ceil:{c:'#f4f2ee',r:.95},floor:{c:'#ffffff',r:.13,t:'marble',s:[8,8]},
   oak:{c:'#ffffff',r:.48,t:'oak',s:[5,2.5]},walnut:{c:'#ffffff',r:.42,t:'walnut',s:[5,2.5]},
   iron:{c:'#26282b',r:.42,m:.55},ironback:{c:'#6f747a',r:.5,m:.5},
+  fabric:{c:'#8b9c86',r:.95},cushion:{c:'#b8694a',r:.95},
   black:{c:'#17181a',r:.38,m:.3},steel:{c:'#b9bcc0',r:.24,m:1},quartz:{c:'#ffffff',r:.16,t:'quartz',s:[6,6]},
   granite:{c:'#ffffff',r:.28,t:'granite',s:[3,3]},pave:{c:'#ffffff',r:.85,t:'conc',s:[6,6]},road:{c:'#4a4a4c',r:.95},
   plaster:{c:'#cfc4b2',r:.95},shutter:{c:'#8d9399',r:.6,m:.2},fascia:{c:'#1d1f22',r:.35,m:.2},
@@ -156,6 +159,12 @@ export function build(THREE,S,opt={}){
     at(cx,zc+l/2+.05,0);unit(w,ec-.1,.3,4.2,3,2,m0,null,{...o,single:['teapot','plate','vase','pateela','plate','bowl']});box(-w/2+.05,0,0,w-.1,.3,ec-.25,'black');if(fe)box(-w/2,.3,0,w,3.9,.04,'ironback');
     at(cx,zc,Q);box(l/2,0,-w/2-.02,.09,4.23,w+.04,m1);box(-l/2-ec,4.2,-w/2-.05,l+ec+.12,.11,w+.1,cap);
     const Y=4.31;if(id==='island'){put('vase',-l/2+.6,Y,0,'#f4f2ed',0,.8);put('teapot',.3,Y,0,'#27468f');put('mug',1.05,Y,.2,'#27468f',0,1,-.5);put('bowl',l/2-.7,Y,0,'#98ab9b',0,1.25)}else{put('bowl',-l/2+.5,Y,0,'#f4f2ed',0,1.3);put('stack',.2,Y,0,'#f4f2ed');put('vase',l/2-.7,Y,0,'#98ab9b',0,.7)}}
+  /* sofa and side table */
+  if(by.sofa){i=by.sofa;G='main';const w=i.w,n=w<4.2?2:3,soft=(x,y,z,a,h,d,m,b=.07,tilt=0)=>{const p=new THREE.Shape(),u=a/2-b,v=h/2-b;p.moveTo(-u,-v);p.lineTo(u,-v);p.lineTo(u,v);p.lineTo(-u,v);p.closePath();mesh(new THREE.ExtrudeGeometry(p,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:5}).translate(0,0,-(d-2*b)/2).rotateX(tilt).translate(x+a/2,y+h/2,z+d/2),m)};
+    at(i.x,D-i.f-i.d);for(const a of[.12,w-.22])for(const b of[.15,1.5])box(a,0,b,.1,.42,.1,'oak');
+    soft(0,.4,0,w,.5,1.72,'fabric');soft(.02,.85,.02,w-.04,1.75,.42,'fabric',.1,-.05);for(const a of[0,w-.36])soft(a,.6,.02,.36,1.25,1.68,'fabric',.09);
+    const c=(w-.76)/n;for(let q=0;q<n;q++)soft(.38+q*c,.88,.38,c-.02,.5,1.36,'fabric',.11);soft(.45,1.36,.5,1.05,1.0,.34,'cushion',.13,-.22);
+    const tx=w+.6;mesh(cyl(.5,.5,.07,tx,1.72,.85),'quartz');mesh(cyl(.04,.04,1.68,tx,.86,.85),'black');mesh(cyl(.34,.34,.05,tx,.03,.85),'black');put('teapot',tx-.05,1.76,.72,'#f4f2ed',0,.62,.4);put('mug',tx+.22,1.76,1.05,'#f4f2ed',0,.75,-.4)}
   /* CCTV cameras */
   for(const c of cams(S)){G=c.out?'front':'main';const d=new THREE.Vector3(...c.to).sub(new THREE.Vector3(...c.at)).normalize();cur=new THREE.Matrix4().compose(new THREE.Vector3(...c.at),new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),d),new THREE.Vector3(1,1,1));mesh(cyl(.14,.14,.5,0,0,0,Q),'porc');mesh(cyl(.115,.115,.02,0,0,.26,Q),'black');at(c.at[0],c.at[2],0,c.at[1]);const st=c.out?.5:H-c.at[1];c.n===2?box(.05,-.05,-.05,.35,.1,.1,'porc'):mesh(cyl(.035,.035,st,0,st/2+.05,-.06),'porc')}
   G='main';
@@ -172,6 +181,7 @@ export const SHOTS={
   andar:{p:[9,6,19.5],l:[9,3.7,4],fov:68},
   seerhi:{p:[1.7,8,4.4],l:[11.5,2.2,15],fov:68},
   kona:{p:[17.3,6.4,19.4],l:[7,2.9,7],fov:66},
+  sofa:{p:[9,5.6,8.6],l:[4.9,1.9,3.6],fov:58},
   counter:{p:[9,5.7,10.8],l:[12.7,4,1.5],fov:62},
   beech:{p:[2.4,6.3,19.3],l:[8.8,2.3,10],fov:64},
   loha:{p:[2.4,6.3,19.3],l:[8.8,2.3,10],fov:64,S:{rack:'iron'}},

@@ -4,7 +4,8 @@
 
 **Live link:** https://md-anass.github.io/shop-3d-design/
 
-- 10 angle aur 5 CCTV camera ke view, har ek ka apna button
+- 11 angle aur 5 CCTV camera ke view, har ek ka apna button
+- Seerhi ke sath baithne ki jagah
 - Beech mein 0, 1 ya 2 double rack, lakri ya lohay ke
 - Size feet mein badlein to 3D aur 2D dono badal jate hain
 
